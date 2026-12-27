@@ -44,6 +44,10 @@ type Props = {
    */
   spinPaused?: boolean
   onSpinPausedChange?: (paused: boolean) => void
+  /** Vlastní počty elektronů ve vrstvách (iont, rozpracovaný obal); nakreslí se i prázdné vrstvy a model stojí. */
+  shells?: readonly number[]
+  /** Jádro bez barvy skupiny, aby neprozradilo prvek. */
+  neutralNucleus?: boolean
 }
 
 const STAGE_NUCLEUS_SCALE = 0.44
@@ -227,9 +231,14 @@ export function Atom2DModel({
   layout = 'sidebar',
   spinPaused: spinPausedProp,
   onSpinPausedChange,
+  shells: ownShells,
+  neutralNucleus = false,
 }: Props) {
-  const model = getAtomShellData(element.z)
-  const reduceMotion = usePrefersReducedMotion()
+  const tableModel = getAtomShellData(element.z)
+  const model =
+    tableModel && ownShells ? { ...tableModel, shells: ownShells } : tableModel
+  const reducedMotion = usePrefersReducedMotion()
+  const reduceMotion = reducedMotion || ownShells != null
   const [internalPaused, setInternalPaused] = useState(false)
   const [hoverTarget, setHoverTarget] = useState<
     'nucleus' | number | null
@@ -272,7 +281,7 @@ export function Atom2DModel({
 
   const nonEmptyShells = shells
     .map((count, shellIndex) => ({ count, shellIndex }))
-    .filter(({ count }) => count > 0)
+    .filter(({ count }) => count > 0 || ownShells != null)
     .sort((a, b) => a.shellIndex - b.shellIndex)
 
   const maxShellIdx = nonEmptyShells.reduce(
@@ -290,7 +299,9 @@ export function Atom2DModel({
   const nucleusVisual = isStage
     ? buildNucleusParticlesReadable(element.z, neutronCount)
     : buildNucleusParticles(element.z, neutronCount)
-  const palette = atomModelPaletteForElement(element)
+  const palette = neutralNucleus
+    ? { ...atomModelPaletteForElement(element), nucleusFill: '#e2e8f0', nucleusStroke: '#94a3b8' }
+    : atomModelPaletteForElement(element)
 
   const nucleusTooltip = `Jádro: ${protonsLabelCs(element.z)}, ${neutronsLabelCs(neutronCount)}`
 

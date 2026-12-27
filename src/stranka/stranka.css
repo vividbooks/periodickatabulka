@@ -1,0 +1,296 @@
+/* Plocha ?stranka=…: průhledná, rozměry dlaždic v jednotkách tabulky (políčko 150). */
+.vb-stranka #root {
+  height: 100%;
+  min-height: 0;
+  background: transparent;
+}
+
+.st-plocha {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-family: 'Fenomen Sans', system-ui, sans-serif;
+  color: #4e5871;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.st-tabulka,
+.st-umisti {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.st-mrizka.periodic-table-root {
+  position: absolute;
+  display: block;
+  transform-origin: 0 0;
+}
+
+.st-osa {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1;
+  color: #4e5871;
+}
+
+/* Na malé dlaždici musí být čitelná značka i protonové číslo. */
+.st-mrizka .pt-cell .pt-znum {
+  top: 14px;
+  left: 16px;
+  transform: none;
+  font-size: 42px;
+}
+.st-mrizka .pt-cell .pt-sym {
+  top: 62%;
+  transform: translate(-50%, -50%);
+  font-size: 76px;
+}
+
+/* Mezera mezi dlaždicemi patří k dlaždici, ať prst neklepne naprázdno. */
+.st-mrizka .pt-cell::after {
+  content: '';
+  position: absolute;
+  inset: -3px -3px -11px;
+}
+.st-mrizka .pt-cell:disabled {
+  cursor: default;
+}
+
+.st-mrizka .pt-cell-slot:hover,
+.st-mrizka .pt-cell-slot:has(.pt-cell:focus-visible) {
+  transform: none;
+}
+@media (hover: hover) {
+  .st-mrizka .pt-cell-slot:has(.pt-cell:enabled):hover {
+    transform: scale(1.06);
+  }
+}
+
+.st-mrizka .st-utlumene {
+  opacity: 0.22;
+  filter: saturate(0.5);
+}
+
+.st-mrizka .st-prazdne .pt-cell {
+  background: #fff;
+  box-shadow: inset 0 0 0 5px #b6c0d4;
+  color: #1e293b;
+}
+.st-polozeno {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 76px;
+  line-height: 1;
+}
+.st-polozeno[data-dlouhe] {
+  font-size: 44px;
+  font-weight: 700;
+  white-space: nowrap;
+  letter-spacing: -0.04em;
+}
+
+/* Výběr a vyhodnocení: rámeček přes dlaždici, po vyhodnocení i s fajfkou nebo křížkem. */
+.st-mrizka :is(.st-vybrano, .st-spravne, .st-chyba) {
+  z-index: 4;
+  opacity: 1;
+  filter: none;
+}
+.st-mrizka :is(.st-vybrano, .st-spravne, .st-chyba)::after {
+  content: '';
+  position: absolute;
+  inset: -9px -9px -15px;
+  border: 17px solid var(--st-ramecek);
+  border-radius: 30px;
+  box-shadow: inset 0 0 0 6px #fff;
+  pointer-events: none;
+  z-index: 3;
+}
+.st-vybrano { --st-ramecek: #4f46e5; }
+.st-spravne { --st-ramecek: #16a34a; }
+.st-chyba { --st-ramecek: #dc2626; }
+.st-mrizka :is(.st-spravne, .st-chyba)::before {
+  position: absolute;
+  right: -6px;
+  top: -20px;
+  width: 62px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--st-ramecek);
+  color: #fff;
+  font: 700 42px/1 system-ui, sans-serif;
+  z-index: 4;
+}
+.st-mrizka .st-spravne::before { content: '✓'; }
+.st-mrizka .st-chyba::before { content: '✕'; }
+
+.st-popisek {
+  position: absolute;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 50px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #15803d;
+}
+.st-popisek[data-velky] {
+  font-size: 62px;
+}
+
+.st-zalozky {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  height: 44px;
+  margin-bottom: 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.st-zalozky .vb-tl {
+  padding: 0 14px;
+  white-space: nowrap;
+}
+
+.st-karty {
+  display: flex;
+  gap: 8px;
+  height: 48px;
+  margin-top: 8px;
+}
+.st-karta {
+  appearance: none;
+  min-width: 52px;
+  height: 48px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px #cbd5e1;
+  color: #1e293b;
+  font: 700 20px/1 'Fenomen Sans', system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: grab;
+  touch-action: none;
+}
+.st-karta--vruce { background: #4f46e5; color: #fff; box-shadow: none; }
+.st-karta--polozena { opacity: 0.45; }
+.st-karta--spravne { background: #16a34a; color: #fff; box-shadow: none; }
+.st-karta--chyba { background: #dc2626; color: #fff; box-shadow: none; }
+.st-karta:disabled { cursor: default; }
+
+/* Model atomu; popisky částic by prozradily počty, proto je plocha netečná (inert). */
+.st-atom {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.st-atom .atom2d-wrap {
+  margin: 0;
+  width: min(100cqw, 100cqh);
+}
+
+.st-s-modelem {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.st-s-modelem--vedle {
+  flex-direction: row;
+  gap: 24px;
+  padding-left: 12px;
+}
+.st-s-modelem--vedle .st-atom {
+  flex: 0 0 380px;
+}
+
+.st-obal {
+  width: 100%;
+  height: 100%;
+  padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.st-vrstvy {
+  display: flex;
+  gap: 4px;
+}
+.st-vrstva {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.st-vrstva > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Po vyhodnocení tlačítka zmizí, model se ale nesmí pohnout. */
+  width: 108px;
+  height: 44px;
+}
+.st-vrstva b {
+  min-width: 26px;
+  text-align: center;
+  font-size: 20px;
+  color: #1e293b;
+}
+.st-vrstva .vb-tl {
+  width: 40px;
+  padding: 0;
+  font-size: 22px;
+}
+.st-vrstva--spravne b { color: #16a34a; }
+.st-vrstva--chyba b { color: #16a34a; }
+.st-vrstva--chyba s { color: #dc2626; }
+
+@media (min-width: 700px) {
+  .st-vrstvy { gap: 28px; }
+  .st-vrstva { font-size: 20px; }
+  .st-vrstva > div { width: 156px; height: 52px; }
+  .st-vrstva b { min-width: 48px; font-size: 28px; }
+  .st-vrstva .vb-tl { width: 52px; min-height: 52px; font-size: 26px; }
+}
+.st-obal--siroka {
+  flex-direction: row;
+  justify-content: center;
+  gap: 48px;
+}
+.st-obal--siroka .st-atom { flex: 0 1 560px; }
+.st-obal--siroka .st-vrstvy { flex-direction: column; }
+.st-obal--siroka .st-vrstva { grid-auto-flow: column; align-items: center; gap: 20px; }
+
+/* Na které záložce už žák něco vybral (po vyhodnocení kde je řešení). */
+.st-zalozky [data-oznaceno]::after {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
